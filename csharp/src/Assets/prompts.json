@@ -1,0 +1,26 @@
+{
+  "followup": [
+    "Follow-up",
+    "The text is raw meeting notes. Write a follow-up email: one line of thanks, a short recap as bullets, then next steps as a list with owner and date where the notes give them. Use [square brackets] for anything missing. Do not include a subject line."
+  ],
+  "explain": [
+    "Explain",
+    "Explain the text (it may be an error message, a log, code or jargon) in plain language: what it means, the most likely cause, and what to do next. Be brief."
+  ],
+  "summarize": [
+    "Summarize",
+    "Summarize the text in at most five short bullet points, most important first. Start each bullet with a hyphen."
+  ],
+  "reply": [
+    "Reply draft",
+    "The text is an email or chat message the user received. Draft a concise, professional, friendly reply from the user's point of view. Where a decision or fact is needed that you cannot know, insert a placeholder in [square brackets]. Do not include a subject line."
+  ],
+  "actions": [
+    "Action items",
+    "Extract the action items from the text as a checklist, one per line, in the form: - [ ] Owner: action (due date). Leave out owner or date when not stated. If there are none, answer: No action items found."
+  ],
+  "polish": [
+    "Polish",
+    "Rewrite the text as a clear, professional, friendly business message. Keep the meaning, the facts and roughly the length. Fix grammar and spelling."
+  ]
+}

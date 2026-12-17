@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+.vs/
+.playwright-mcp/
+*.user
+*.exe
+*.log
+csharp/app/
+csharp/checks/
+csharp/mockups/*.png
+checks/
+previews/
+.env*

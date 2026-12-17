@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stream Deck XL</title>
+<style>
+  :root {
+    --bg: #0b0d10; --panel: #14181d; --panel-2: #1b2027; --line: #2a313a; --text: #e6e9ee; --muted: #8b95a3;
+    --accent: #fb923c; --ok: #22c55e; --bad: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; }
+  .pill { font-size: 12px; padding: 3px 10px; border-radius: 99px; background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); }
+  .pill.ok { color: var(--ok); } .pill.bad { color: var(--bad); }
+  .spacer { flex: 1; }
+  main { display: grid; grid-template-columns: minmax(0, auto) minmax(300px, 420px); gap: 24px; padding: 20px 24px; align-items: start; }
+  @media (max-width: 1280px) { main { grid-template-columns: 1fr; } }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+  nav button, .btn { font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 13px; cursor: pointer; }
+  nav button:hover, .btn:hover { border-color: #46505c; }
+  nav button.on { background: var(--accent); border-color: var(--accent); color: #1a0f05; font-weight: 600; }
+  nav button .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); margin-left: 7px; vertical-align: 1px; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #1a0f05; font-weight: 600; }
+  .btn.danger { color: var(--bad); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .deck { display: inline-grid; grid-template-columns: repeat(8, 96px); gap: 16px; padding: 22px; background: #000; border-radius: 22px; border: 1px solid var(--line); max-width: 100%; overflow-x: auto; }
+  .key { width: 96px; height: 96px; border-radius: 10px; overflow: hidden; cursor: pointer; outline: 2px solid transparent; outline-offset: 3px; background: #050608; position: relative; }
+  .key img { width: 96px; height: 96px; display: block; }
+  .key:hover { outline-color: #46505c; }
+  .key.sel { outline-color: var(--accent); }
+  .key.empty::after { content: "+"; position: absolute; inset: 0; display: grid; place-items: center; color: #2a313a; font-size: 26px; }
+  .hint { color: var(--muted); font-size: 12.5px; margin-top: 12px; max-width: 900px; }
+  aside { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; position: sticky; top: 16px; }
+  aside h2 { font-size: 16px; margin: 0 0 2px; }
+  aside .pos { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+  aside h3 { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 16px 0 4px; font-weight: 600; }
+  aside p { margin: 0; overflow-wrap: anywhere; }
+  .row { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  form { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+  label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+  input, select, textarea { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; width: 100%; }
+  textarea { min-height: 110px; resize: vertical; }
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, 34px); gap: 4px; max-height: 148px; overflow-y: auto; padding: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 7px; }
+  .icons button { font-family: "Segoe Fluent Icons", "Segoe MDL2 Assets"; font-size: 18px; width: 34px; height: 34px; background: none; border: 1px solid transparent; border-radius: 6px; color: var(--text); cursor: pointer; }
+  .icons button:hover { background: var(--panel-2); } .icons button.on { border-color: var(--accent); color: var(--accent); }
+  .swatches { display: flex; gap: 6px; flex-wrap: wrap; }
+  .swatches button { width: 30px; height: 30px; border-radius: 7px; border: 2px solid transparent; cursor: pointer; }
+  .swatches button.on { border-color: #fff; }
+  .msg { font-size: 12.5px; min-height: 18px; } .msg.err { color: var(--bad); } .msg.good { color: var(--ok); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Stream Deck XL</h1>
+  <span id="conn" class="pill">connecting</span>
+  <span id="devpage" class="pill"></span>
+  <span class="spacer"></span>
+  <button class="btn danger" id="reset" title="Throw away button edits and go back to the built-in pages">Reset buttons to defaults</button>
+</header>
+<main>
+  <section>
+    <nav id="tabs"></nav>
+    <div class="deck" id="deck"></div>
+    <p class="hint" id="hint"></p>
+  </section>
+  <aside id="panel"><h2>Pick a key</h2><p class="pos">Click any key to see what it shows and what pressing it does.</p></aside>
+</main>
+<script>
+const ICONS = ['E787','E720','EC54','E714','E72D','E778','E70F','E8FD','E97A','E724','E9D5','E82F','E8F2','E756','E8C6','E7C8','EF3C','F0E3','E7C4','E90C','E90D','E8AB','E7F4','EC8A','E706','EA86','F0E2','E72E','E9D2','E72B','E768','E74D','E721','E736','E719','E80F','E7BE','E716','E715','E786','E80A','E8A5','E70B','E774','E943','EC50','E897','E77B','E8E0','E7BA','E945','E71C','E95D','E713','E8D7','E99A','E734','E8A7','E722','E77F','E8C8','E8B7','E838','E71D','E72C','E711','E7E8','E946','E8EF','E8BD','E90A','E790','E771','E73A','E8FB','E8B9','EBC6','E703','E8C1','E7A8','E8D2','E8EE'];
+const ACTIONS = { cmd: 'Built-in command', keys: 'Keyboard shortcut', run: 'Start a program', url: 'Open an address', text: 'Paste a prompt', page: 'Go to a page', mic: 'Live microphone tile' };
+let meta = null, view = 'live', data = null, selected = null, formFor = null;
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => e.append(k)); return e; };
+
+async function api(path, body) {
+  const options = body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Deck': '1' }, body: JSON.stringify(body) } : {};
+  const response = await fetch(path, options);
+  const json = await response.json();
+  if (!response.ok) throw new Error(json.error || response.statusText);
+  return json;
+}
+
+async function loadMeta() {
+  meta = await api('/api/pages');
+  if (!meta.pages.includes(view)) view = 'live';
+  const tabs = $('tabs'); tabs.replaceChildren();
+  for (const name of meta.pages) {
+    const b = el('button', { textContent: name === 'live' ? 'Live dashboard' : name[0].toUpperCase() + name.slice(1), className: name === view ? 'on' : '' });
+    if (name === meta.device) b.append(el('span', { className: 'dot', title: 'Showing on the deck now' }));
+    b.onclick = () => { view = name; selected = null; formFor = null; data = null; $('deck').replaceChildren(); loadMeta(); refresh(); renderPanel(); };
+    tabs.append(b);
+  }
+  const add = el('button', { textContent: '+ page', title: 'Add an empty button page' });
+  add.onclick = async () => { const name = prompt('Name for the new page (letters, digits, dashes):'); if (!name) return; try { await api('/api/newpage', { name }); view = name.toLowerCase(); selected = formFor = data = null; renderPanel(); await loadMeta(); refresh(); } catch (e) { alert(e.message); } };
+  tabs.append(add);
+  const show = el('button', { textContent: 'Show this page on the deck', style: 'margin-left:12px' });
+  show.disabled = view === meta.device;
+  show.onclick = async () => { await api('/api/show', { name: view }); loadMeta(); };
+  tabs.append(show);
+}
+
+async function refresh() {
+  let d;
+  try { d = await api('/api/page?name=' + encodeURIComponent(view)); }
+  catch (e) { $('conn').textContent = 'dashboard not running'; $('conn').className = 'pill bad'; return; }
+  if (d.name !== view) return;
+  $('conn').textContent = d.status || (d.connected ? 'deck connected' : 'deck not connected'); $('conn').className = 'pill ' + (d.connected ? 'ok' : 'bad');
+  $('devpage').textContent = 'deck is showing: ' + d.device;
+  if (meta && d.device !== meta.device) loadMeta();
+  const deck = $('deck');
+  if (deck.children.length !== 32) {
+    deck.replaceChildren();
+    for (let i = 0; i < 32; i++) { const k = el('div', { className: 'key' }, el('img', { alt: '' })); k.onclick = () => { selected = i; formFor = null; renderPanel(); mark(); }; deck.append(k); }
+  }
+  d.keys.forEach(k => {
+    const node = deck.children[k.i];
+    let img = node.firstChild;
+    if (k.eq && img.tagName !== 'CANVAS') node.replaceChildren(el('canvas',{width:96,height:96}));
+    if (!k.eq && img.tagName !== 'IMG') { img=el('img',{alt:''}); node.replaceChildren(img); }
+    node.classList.toggle('empty', k.empty && d.editable);
+    node.title = k.empty ? (d.editable ? 'Empty - click to add a button' : '') : k.title;
+    if (!k.eq && img.dataset.sig !== view + k.sig) {
+      const sig = view + k.sig;
+      img.dataset.sig = sig;
+      img.onerror = () => { if (img.dataset.sig === sig) delete img.dataset.sig; };
+      img.src = '/api/tile?name=' + encodeURIComponent(view) + '&i=' + k.i + '&s=' + encodeURIComponent(k.sig);
+    }
+  });
+  data = d;
+  $('hint').textContent = d.editable
+    ? 'This is a button page. Click a key to change it, or an empty slot to add one. Changes show on the deck straight away.'
+    : 'Orange labels identify Claude, blue labels identify main Codex sessions, and purple labels identify Codex subagents. Select a subagent for its full project and task. Press OUTPUT to switch usage views.';
+  mark();
+  if (selected !== null && formFor === null) renderPanel();
+}
+
+// Each canvas uses the same four segment heights and four peak positions as its USB key.
+function drawSpectrum(canvas, eq, levels) {
+  const signature = [eq.first,eq.bars,eq.row,eq.rows,...levels].join(',');
+  if (canvas.dataset.sig === signature) return;
+  canvas.dataset.sig = signature;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#050608'; ctx.fillRect(0,0,96,96);
+  const below = (eq.rows - 1 - eq.row)*15;
+  for (let b=0;b<4;b++) {
+    const hue = 185 + 140*(eq.first+b)/(eq.bars-1);
+    for (let s=0;s<12;s++) {
+      const height = (below+s+0.5)/(15*eq.rows-3);
+      const peak = s===levels[4+b];
+      const sat = peak ? 0.22 : 1-0.5*height;
+      const val = peak ? 1 : 0.72+0.28*height;
+      const light = val*(1-sat/2);
+      const saturation = (val-light)/Math.min(light,1-light);
+      ctx.fillStyle = peak || s<levels[b] ? 'hsl('+hue+' '+100*saturation+'% '+100*light+'%)' : '#10161F';
+      ctx.fillRect(3+b*24,89-8*s,18,6);
+    }
+  }
+}
+async function animateSpectrum() {
+  const started = performance.now();
+  let delay = 200;
+  try {
+    if (view!=='live' || document.hidden || !data) return;
+    const keys = data.keys.filter(k=>k.eq);
+    if (!keys.length) return;
+    const {bars,rows} = keys[0].eq;
+    const frame = await api('/api/spectrum?bars='+bars+'&rows='+rows);
+    if (view!=='live' || !data) return;
+    for (const {i,eq} of keys) {
+      const canvas = $('deck').children[i]?.firstChild;
+      if (canvas?.tagName==='CANVAS' && data.keys[i].eq?.bars===bars && data.keys[i].eq?.rows===rows)
+        drawSpectrum(canvas,eq,frame.segments[eq.first/4*rows+eq.row]);
+    }
+    if (frame.active && frame.fps) delay = 1000/frame.fps;
+  } catch { delay=1000; }
+  finally { setTimeout(animateSpectrum,Math.max(1,delay-(performance.now()-started))); }
+}
+animateSpectrum();
+function mark() { [...$('deck').children].forEach((n, i) => n.classList.toggle('sel', i === selected)); }
+
+function renderPanel() {
+  const panel = $('panel');
+  if (selected === null || !data) { panel.replaceChildren(el('h2', { textContent: 'Pick a key' }), el('p', { className: 'pos', textContent: 'Click any key to see what it shows and what pressing it does.' })); return; }
+  const k = data.keys[selected];
+  const where = `Row ${Math.floor(selected / 8) + 1}, column ${selected % 8 + 1}`;
+  if (formFor === selected && panel.querySelector('form')) return;      // do not clobber an edit in progress
+  panel.replaceChildren();
+  if (k.empty) { panel.append(el('h2', { textContent: 'Empty key' }), el('p', { className: 'pos', textContent: where })); }
+  else {
+    panel.append(el('h2', { textContent: k.title || 'Key' }), el('p', { className: 'pos', textContent: where }),
+      el('h3', { textContent: 'What it shows' }), el('p', { textContent: k.shows }),
+      el('h3', { textContent: 'When pressed' }), el('p', { textContent: k.press }));
+    const press = el('button', { className: 'btn', textContent: 'Press it now' });
+    press.disabled = !k.canPress;
+    press.onclick = async () => { press.disabled = true; try { await api('/api/press', { name: view, i: selected }); await loadMeta(); await refresh(); } finally { press.disabled = !k.canPress; } };
+    panel.append(el('div', { className: 'row' }, press));
+  }
+  if (data.editable) { formFor = selected; panel.append(buildForm(k)); }
+}
+
+function buildForm(k) {
+  const def = k.def || { Title: '', Icon: 'E734', Color: 'nav', Do: { T: 'keys', Keys: '' } };
+  const isMic = def.Kind === 'mic';
+  const state = { icon: def.Icon || 'E734', color: def.Color || 'nav' };
+  const form = el('form');
+  const title = el('input', { value: def.Title || '', maxLength: 14, placeholder: 'Up to 14 characters' });
+  const type = el('select');
+  for (const [value, label] of Object.entries(ACTIONS)) type.append(el('option', { value, textContent: label }));
+  type.value = isMic ? 'mic' : (def.Do && def.Do.T) || 'keys';
+
+  const icons = el('div', { className: 'icons' });
+  ICONS.forEach(code => { const b = el('button', { type: 'button', textContent: String.fromCodePoint(parseInt(code, 16)), title: code, className: code.toLowerCase() === state.icon.toLowerCase() ? 'on' : '' });
+    b.onclick = () => { state.icon = code; [...icons.children].forEach(c => c.classList.toggle('on', c === b)); }; icons.append(b); });
+  const swatches = el('div', { className: 'swatches' });
+  Object.entries(meta.colors).forEach(([name, pair]) => { const b = el('button', { type: 'button', title: name, className: name === state.color ? 'on' : '' });
+    b.style.background = `linear-gradient(135deg, ${pair[0]}, ${pair[1]})`;
+    b.onclick = () => { state.color = name; [...swatches.children].forEach(c => c.classList.toggle('on', c === b)); }; swatches.append(b); });
+
+  const param = el('div', { style: 'display:grid;gap:10px' });
+  const fields = {};
+  function drawParams() {
+    param.replaceChildren();
+    const d = def.Do || {};
+    const t = type.value;
+    look.style.display = t === 'mic' ? 'none' : 'grid';
+    if (t === 'cmd') {
+      fields.Name = el('select');
+      meta.commands.forEach(c => fields.Name.append(el('option', { value: c.name, textContent: c.name })));
+      if (d.Name) fields.Name.value = d.Name;
+      const note = el('p', { className: 'hint', style: 'margin:0' });
+      const sync = () => { const c = meta.commands.find(x => x.name === fields.Name.value); note.textContent = c && c.info ? c.info : 'A built-in Deck Dashboard command.'; };
+      fields.Name.onchange = sync; sync();
+      param.append(el('label', { textContent: 'Command' }, fields.Name), note);
+    } else if (t === 'keys') { fields.Keys = el('input', { value: d.Keys || '', placeholder: 'ctrl+shift+M, win+left, alt+F ...' }); param.append(el('label', { textContent: 'Shortcut (sent to the focused window)' }, fields.Keys)); }
+    else if (t === 'run') { fields.File = el('input', { value: d.File || '', placeholder: 'C:\\Program Files\\...\\app.exe or a folder' }); fields.Args = el('input', { value: d.Args || '' }); param.append(el('label', { textContent: 'Program or folder' }, fields.File), el('label', { textContent: 'Arguments (optional)' }, fields.Args)); }
+    else if (t === 'url') { fields.Url = el('input', { value: d.Url || '', placeholder: 'https://...' }); param.append(el('label', { textContent: 'Address' }, fields.Url)); }
+    else if (t === 'text') { fields.Text = el('textarea', { value: d.Text || '' }); param.append(el('label', { textContent: 'Prompt text (pasted into the focused window)' }, fields.Text)); }
+    else if (t === 'page') { fields.Page = el('select'); meta.pages.forEach(p => fields.Page.append(el('option', { value: p, textContent: p }))); if (d.Page) fields.Page.value = d.Page; param.append(el('label', { textContent: 'Page' }, fields.Page)); }
+    else if (t === 'mic') { param.append(el('p', { className: 'hint', style: 'margin:0', textContent: 'Shows whether the microphone is muted and toggles it when pressed.' })); }
+  }
+  const look = el('div', { style: 'display:grid;gap:10px' }, el('label', { textContent: 'Title' }, title), el('label', { textContent: 'Icon' }, icons), el('label', { textContent: 'Colour' }, swatches));
+  type.onchange = () => { def.Do = {}; drawParams(); };
+  drawParams();
+
+  const msg = el('p', { className: 'msg' });
+  const save = el('button', { className: 'btn primary', type: 'submit', textContent: k.empty ? 'Add button' : 'Save changes' });
+  const remove = el('button', { className: 'btn danger', type: 'button', textContent: 'Remove' });
+  remove.style.display = k.empty ? 'none' : '';
+  const send = async body => { msg.className = 'msg'; msg.textContent = 'Saving...';
+    try { await api('/api/key', body); formFor = null; await loadMeta(); await refresh(); renderPanel(); }
+    catch (e) { msg.className = 'msg err'; msg.textContent = e.message; } };
+  form.onsubmit = e => { e.preventDefault();
+    const t = type.value;
+    const newDef = t === 'mic' ? { Kind: 'mic' } : { Title: title.value.trim(), Icon: state.icon, Color: state.color, Do: Object.assign({ T: t }, Object.fromEntries(Object.entries(fields).filter(([name]) => ({ cmd: ['Name'], keys: ['Keys'], run: ['File', 'Args'], url: ['Url'], text: ['Text'], page: ['Page'] })[t].includes(name)).map(([name, input]) => [name, input.value]))) };
+    send({ name: view, pos: k.pos, def: newDef }); };
+  remove.onclick = () => send({ name: view, pos: k.pos, def: null });
+  form.append(el('h3', { textContent: k.empty ? 'Add a button here' : 'Edit this button', style: 'margin:0' }), el('label', { textContent: 'What it does' }, type), param, look, el('div', { className: 'row', style: 'margin-top:4px' }, save, remove), msg);
+  return form;
+}
+
+$('reset').onclick = async () => { if (!confirm('Discard all button edits and restore the built-in pages?')) return; await api('/api/reset', {}); selected = null; formFor = null; await loadMeta(); refresh(); renderPanel(); };
+loadMeta().then(refresh).catch(() => refresh());
+setInterval(refresh, 1000);
+</script>
+</body>
+</html>
+

@@ -1,0 +1,20 @@
+{
+  "monitor-32-input": "Switches the Dell U3225QE between Thunderbolt and DisplayPort.",
+  "obs": "Starts OBS Studio.",
+  "claude-code": "Opens Windows Terminal in D:\\DevTools and starts Claude Code.",
+  "monitor-40-input": "Switches the Dell U4025QW between Thunderbolt and DisplayPort.",
+  "ai-actions": "Clipboard AI: extracts action items from the copied text as a checklist.",
+  "ai-polish": "Clipboard AI: rewrites the copied text as a clear, professional message. Result goes back on the clipboard.",
+  "join-next-meeting": "Joins the Teams meeting in your Outlook calendar that is in progress or starts within 20 minutes.",
+  "ai-followup": "Clipboard AI: turns copied meeting notes into a follow-up email.",
+  "monitors-dim": "Lowers the brightness of both Dell monitors by 10.",
+  "monitors-bright": "Raises the brightness of both Dell monitors by 10.",
+  "ai-explain": "Clipboard AI: explains the copied error, log, code or jargon in plain language.",
+  "ai-reply": "Clipboard AI: drafts a reply to the copied email or chat message.",
+  "terminal": "Opens Windows Terminal.",
+  "presentation-mode": "Toggles Windows presentation mode.",
+  "free-mendix-ports": "Stops a leftover Java process holding port 8080 or 8090 (anything else is left alone).",
+  "search-mendix-docs": "Searches docs.mendix.com (via Google) for the first line of the clipboard.",
+  "new-meeting-note": "Creates a dated Markdown note in Documents\\Meeting Notes, titled after the current meeting, and opens it.",
+  "ai-summarize": "Clipboard AI: summarizes the copied text in up to five bullets."
+}

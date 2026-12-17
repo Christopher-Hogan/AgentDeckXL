@@ -1,0 +1,636 @@
+{
+  "tools": {
+    "0,0": {
+      "Title": "Join Next",
+      "Icon": "E787",
+      "Color": "meet",
+      "Do": {
+        "Name": "join-next-meeting",
+        "T": "cmd"
+      }
+    },
+    "1,0": {
+      "Kind": "mic"
+    },
+    "2,0": {
+      "Title": "Mute",
+      "Icon": "EC54",
+      "Color": "meet",
+      "Do": {
+        "Keys": "ctrl+shift+M",
+        "T": "keys"
+      }
+    },
+    "3,0": {
+      "Title": "Camera",
+      "Icon": "E714",
+      "Color": "meet",
+      "Do": {
+        "Keys": "ctrl+shift+O",
+        "T": "keys"
+      }
+    },
+    "4,0": {
+      "Title": "Hand",
+      "Icon": "hand",
+      "Color": "meet",
+      "Do": {
+        "Keys": "ctrl+shift+K",
+        "T": "keys"
+      }
+    },
+    "5,0": {
+      "Title": "Share",
+      "Icon": "E72D",
+      "Color": "meet",
+      "Do": {
+        "Keys": "ctrl+shift+E",
+        "T": "keys"
+      }
+    },
+    "6,0": {
+      "Title": "Leave",
+      "Icon": "E778",
+      "Color": "danger",
+      "Do": {
+        "Keys": "ctrl+shift+H",
+        "T": "keys"
+      }
+    },
+    "7,0": {
+      "Title": "Notes",
+      "Icon": "E70F",
+      "Color": "meet",
+      "Do": {
+        "Name": "new-meeting-note",
+        "T": "cmd"
+      }
+    },
+    "0,1": {
+      "Title": "Polish",
+      "Icon": "spark",
+      "Color": "ai",
+      "Do": {
+        "Name": "ai-polish",
+        "T": "cmd"
+      }
+    },
+    "1,1": {
+      "Title": "Summarize",
+      "Icon": "E8FD",
+      "Color": "ai",
+      "Do": {
+        "Name": "ai-summarize",
+        "T": "cmd"
+      }
+    },
+    "2,1": {
+      "Title": "Reply",
+      "Icon": "E97A",
+      "Color": "ai",
+      "Do": {
+        "Name": "ai-reply",
+        "T": "cmd"
+      }
+    },
+    "3,1": {
+      "Title": "Follow-up",
+      "Icon": "E724",
+      "Color": "ai",
+      "Do": {
+        "Name": "ai-followup",
+        "T": "cmd"
+      }
+    },
+    "4,1": {
+      "Title": "Actions",
+      "Icon": "E9D5",
+      "Color": "ai",
+      "Do": {
+        "Name": "ai-actions",
+        "T": "cmd"
+      }
+    },
+    "5,1": {
+      "Title": "Explain",
+      "Icon": "E82F",
+      "Color": "ai",
+      "Do": {
+        "Name": "ai-explain",
+        "T": "cmd"
+      }
+    },
+    "6,1": {
+      "Title": "Prompts",
+      "Icon": "E8F2",
+      "Color": "nav",
+      "Do": {
+        "Page": "prompts",
+        "T": "page"
+      }
+    },
+    "7,1": {
+      "Title": "Claude",
+      "Icon": "E756",
+      "Color": "ai",
+      "Do": {
+        "Name": "claude-code",
+        "T": "cmd"
+      }
+    },
+    "0,2": {
+      "Title": "Snip",
+      "Icon": "E8C6",
+      "Color": "capture",
+      "Do": {
+        "Keys": "win+shift+S",
+        "T": "keys"
+      }
+    },
+    "1,2": {
+      "Title": "Record",
+      "Icon": "E7C8",
+      "Color": "capture",
+      "Do": {
+        "Keys": "win+shift+R",
+        "T": "keys"
+      }
+    },
+    "2,2": {
+      "Title": "Color",
+      "Icon": "EF3C",
+      "Color": "capture",
+      "Do": {
+        "Keys": "win+shift+C",
+        "T": "keys"
+      }
+    },
+    "3,2": {
+      "Title": "Clipboard",
+      "Icon": "F0E3",
+      "Color": "capture",
+      "Do": {
+        "Keys": "win+V",
+        "T": "keys"
+      }
+    },
+    "4,2": {
+      "Title": "Desktop",
+      "Icon": "E7C4",
+      "Color": "capture",
+      "Do": {
+        "Keys": "win+D",
+        "T": "keys"
+      }
+    },
+    "5,2": {
+      "Title": "Snap L",
+      "Icon": "E90C",
+      "Color": "capture",
+      "Do": {
+        "Keys": "win+left",
+        "T": "keys"
+      }
+    },
+    "6,2": {
+      "Title": "Snap R",
+      "Icon": "E90D",
+      "Color": "capture",
+      "Do": {
+        "Keys": "win+right",
+        "T": "keys"
+      }
+    },
+    "7,2": {
+      "Title": "Next Mon",
+      "Icon": "E8AB",
+      "Color": "capture",
+      "Do": {
+        "Keys": "win+shift+right",
+        "T": "keys"
+      }
+    },
+    "0,3": {
+      "Title": "40\" Input",
+      "Icon": "E7F4",
+      "Color": "desk",
+      "Do": {
+        "Name": "monitor-40-input",
+        "T": "cmd"
+      }
+    },
+    "1,3": {
+      "Title": "32\" Input",
+      "Icon": "E7F4",
+      "Color": "desk",
+      "Do": {
+        "Name": "monitor-32-input",
+        "T": "cmd"
+      }
+    },
+    "2,3": {
+      "Title": "Dim",
+      "Icon": "EC8A",
+      "Color": "desk",
+      "Do": {
+        "Name": "monitors-dim",
+        "T": "cmd"
+      }
+    },
+    "3,3": {
+      "Title": "Bright",
+      "Icon": "E706",
+      "Color": "desk",
+      "Do": {
+        "Name": "monitors-bright",
+        "T": "cmd"
+      }
+    },
+    "4,3": {
+      "Title": "Mendix",
+      "Icon": "EA86",
+      "Color": "mendix",
+      "Do": {
+        "Page": "mendix",
+        "T": "page"
+      }
+    },
+    "5,3": {
+      "Title": "Apps",
+      "Icon": "F0E2",
+      "Color": "nav",
+      "Do": {
+        "Page": "apps",
+        "T": "page"
+      }
+    },
+    "6,3": {
+      "Title": "Lock",
+      "Icon": "E72E",
+      "Color": "dark",
+      "Do": {
+        "File": "C:\\Windows\\System32\\rundll32.exe",
+        "Args": "user32.dll,LockWorkStation",
+        "T": "run"
+      }
+    },
+    "7,3": {
+      "Title": "Live",
+      "Icon": "E9D2",
+      "Color": "ai",
+      "Do": {
+        "Page": "live",
+        "T": "page"
+      }
+    }
+  },
+  "mendix": {
+    "0,0": {
+      "Title": "Back",
+      "Icon": "E72B",
+      "Color": "dark",
+      "Do": {
+        "Page": "tools",
+        "T": "page"
+      }
+    },
+    "1,0": {
+      "Title": "Versions",
+      "Icon": "E8AB",
+      "Color": "mendix",
+      "Do": {
+        "File": "C:\\Program Files\\Mendix\\Version Selector\\VersionSelector.exe",
+        "Args": "",
+        "T": "run"
+      }
+    },
+    "2,0": {
+      "Title": "Local App",
+      "Icon": "E768",
+      "Color": "mendix",
+      "Do": {
+        "Url": "http://localhost:8080/",
+        "T": "url"
+      }
+    },
+    "3,0": {
+      "Title": "Free Ports",
+      "Icon": "E74D",
+      "Color": "danger",
+      "Do": {
+        "Name": "free-mendix-ports",
+        "T": "cmd"
+      }
+    },
+    "4,0": {
+      "Title": "Find Docs",
+      "Icon": "E721",
+      "Color": "mendix",
+      "Do": {
+        "Name": "search-mendix-docs",
+        "T": "cmd"
+      }
+    },
+    "5,0": {
+      "Title": "Docs",
+      "Icon": "E736",
+      "Color": "mendix",
+      "Do": {
+        "Url": "https://docs.mendix.com/",
+        "T": "url"
+      }
+    },
+    "6,0": {
+      "Title": "Market",
+      "Icon": "E719",
+      "Color": "mendix",
+      "Do": {
+        "Url": "https://marketplace.mendix.com/",
+        "T": "url"
+      }
+    },
+    "7,0": {
+      "Title": "Releases",
+      "Icon": "E8FD",
+      "Color": "mendix",
+      "Do": {
+        "Url": "https://docs.mendix.com/releasenotes/studio-pro/",
+        "T": "url"
+      }
+    },
+    "1,1": {
+      "Title": "Portal",
+      "Icon": "E80F",
+      "Color": "mendix",
+      "Do": {
+        "Url": "https://sprintr.home.mendix.com/",
+        "T": "url"
+      }
+    },
+    "2,1": {
+      "Title": "Academy",
+      "Icon": "E7BE",
+      "Color": "mendix",
+      "Do": {
+        "Url": "https://academy.mendix.com/",
+        "T": "url"
+      }
+    },
+    "3,1": {
+      "Title": "Community",
+      "Icon": "E716",
+      "Color": "mendix",
+      "Do": {
+        "Url": "https://community.mendix.com/",
+        "T": "url"
+      }
+    }
+  },
+  "apps": {
+    "0,0": {
+      "Title": "Back",
+      "Icon": "E72B",
+      "Color": "dark",
+      "Do": {
+        "Page": "tools",
+        "T": "page"
+      }
+    },
+    "1,0": {
+      "Title": "Outlook",
+      "Icon": "E715",
+      "Color": "mendix",
+      "Do": {
+        "File": "C:\\Program Files\\Microsoft Office\\root\\Office16\\OUTLOOK.EXE",
+        "Args": "",
+        "T": "run"
+      }
+    },
+    "2,0": {
+      "Title": "Teams",
+      "Icon": "E716",
+      "Color": "meet",
+      "Do": {
+        "Url": "msteams:",
+        "T": "url"
+      }
+    },
+    "3,0": {
+      "Title": "PowerPnt",
+      "Icon": "E786",
+      "Color": "ai",
+      "Do": {
+        "File": "C:\\Program Files\\Microsoft Office\\root\\Office16\\POWERPNT.EXE",
+        "Args": "",
+        "T": "run"
+      }
+    },
+    "4,0": {
+      "Title": "Excel",
+      "Icon": "E80A",
+      "Color": "desk",
+      "Do": {
+        "File": "C:\\Program Files\\Microsoft Office\\root\\Office16\\EXCEL.EXE",
+        "Args": "",
+        "T": "run"
+      }
+    },
+    "5,0": {
+      "Title": "Word",
+      "Icon": "E8A5",
+      "Color": "mendix",
+      "Do": {
+        "File": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+        "Args": "",
+        "T": "run"
+      }
+    },
+    "6,0": {
+      "Title": "OneNote",
+      "Icon": "E70B",
+      "Color": "meet",
+      "Do": {
+        "File": "C:\\Program Files\\Microsoft Office\\root\\Office16\\ONENOTE.EXE",
+        "Args": "",
+        "T": "run"
+      }
+    },
+    "7,0": {
+      "Title": "Chrome",
+      "Icon": "E774",
+      "Color": "nav",
+      "Do": {
+        "File": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+        "Args": "",
+        "T": "run"
+      }
+    },
+    "1,1": {
+      "Title": "VS Code",
+      "Icon": "E943",
+      "Color": "mendix",
+      "Do": {
+        "File": "C:\\Program Files\\Microsoft VS Code\\Code.exe",
+        "Args": "",
+        "T": "run"
+      }
+    },
+    "2,1": {
+      "Title": "Terminal",
+      "Icon": "E756",
+      "Color": "dark",
+      "Do": {
+        "Name": "terminal",
+        "T": "cmd"
+      }
+    },
+    "3,1": {
+      "Title": "Notepad++",
+      "Icon": "E70F",
+      "Color": "desk",
+      "Do": {
+        "File": "C:\\Program Files\\Notepad++\\notepad++.exe",
+        "Args": "",
+        "T": "run"
+      }
+    },
+    "4,1": {
+      "Title": "OBS",
+      "Icon": "E7C8",
+      "Color": "dark",
+      "Do": {
+        "Name": "obs",
+        "T": "cmd"
+      }
+    },
+    "5,1": {
+      "Title": "DevTools",
+      "Icon": "EC50",
+      "Color": "nav",
+      "Do": {
+        "File": "D:\\DevTools",
+        "Args": "",
+        "T": "run"
+      }
+    }
+  },
+  "prompts": {
+    "0,0": {
+      "Title": "Back",
+      "Icon": "E72B",
+      "Color": "dark",
+      "Do": {
+        "Page": "tools",
+        "T": "page"
+      }
+    },
+    "1,0": {
+      "Title": "Agenda",
+      "Icon": "E787",
+      "Color": "ai",
+      "Do": {
+        "Text": "Draft a 30-minute meeting agenda for [topic] with [audience]. Give each item a time box and a desired outcome, and finish with the decisions we need before we hang up.",
+        "T": "text"
+      }
+    },
+    "2,0": {
+      "Title": "Discovery",
+      "Icon": "E897",
+      "Color": "ai",
+      "Do": {
+        "Text": "I have a discovery call with [company] in [industry] about [process]. Give me 10 sharp discovery questions that uncover the pain, the current systems, the data sources, the users and the success criteria, ordered from broad to specific.",
+        "T": "text"
+      }
+    },
+    "3,0": {
+      "Title": "Demo Story",
+      "Icon": "E768",
+      "Color": "ai",
+      "Do": {
+        "Text": "Write a 10-minute demo storyline for a Mendix app that [does what] for [persona]. Structure: a hook, the day-in-the-life before, three demo moments (what I click, what I say, why it matters to them), and a close tied to their stated pain: [pain].",
+        "T": "text"
+      }
+    },
+    "4,0": {
+      "Title": "Stories",
+      "Icon": "E77B",
+      "Color": "ai",
+      "Do": {
+        "Text": "Turn the following requirements into user stories with acceptance criteria (Given/When/Then), grouped by persona, and list the assumptions you made:\n\n",
+        "T": "text"
+      }
+    },
+    "5,0": {
+      "Title": "Domain",
+      "Icon": "F0E2",
+      "Color": "ai",
+      "Do": {
+        "Text": "Propose a Mendix domain model for [use case]: entities, attributes with types, associations with multiplicity, and enumerations. Then give 5 rows of realistic sample data per entity.",
+        "T": "text"
+      }
+    },
+    "6,0": {
+      "Title": "Data",
+      "Icon": "E80A",
+      "Color": "ai",
+      "Do": {
+        "Text": "Generate 20 rows of realistic sample data as CSV for an entity with these attributes: [attributes]. Use believable values for [industry] and no real people or companies.",
+        "T": "text"
+      }
+    },
+    "7,0": {
+      "Title": "Objection",
+      "Icon": "E8E0",
+      "Color": "ai",
+      "Do": {
+        "Text": "A prospect says: [objection]. Give me a short, honest response for a low-code platform conversation: acknowledge it, reframe it, offer one proof point I should verify, and end with a question back to them.",
+        "T": "text"
+      }
+    },
+    "1,1": {
+      "Title": "Exec Sum",
+      "Icon": "E8FD",
+      "Color": "ai",
+      "Do": {
+        "Text": "Summarize the following for an executive in five bullets: the problem, the proposed approach, the business value, the risks and the next step:\n\n",
+        "T": "text"
+      }
+    },
+    "2,1": {
+      "Title": "RFP",
+      "Icon": "E8A5",
+      "Color": "ai",
+      "Do": {
+        "Text": "Draft a clear, factual answer to this RFP question in under 150 words. Lead with a direct yes, no or partial, then explain how, and mark anything I must check with [VERIFY]:\n\n",
+        "T": "text"
+      }
+    },
+    "3,1": {
+      "Title": "Error",
+      "Icon": "E7BA",
+      "Color": "ai",
+      "Do": {
+        "Text": "Explain this error, its most likely root cause, and how to fix it step by step:\n\n",
+        "T": "text"
+      }
+    },
+    "4,1": {
+      "Title": "Microflow",
+      "Icon": "E945",
+      "Color": "ai",
+      "Do": {
+        "Text": "Describe step by step a Mendix microflow that [does what]. Name it using Mendix conventions (ACT_, SUB_, DS_), and list the parameters, the activities in order, the error handling and what to test.",
+        "T": "text"
+      }
+    },
+    "5,1": {
+      "Title": "Simplify",
+      "Icon": "E71C",
+      "Color": "ai",
+      "Do": {
+        "Text": "Rewrite this so a non-technical business stakeholder understands it in under 100 words:\n\n",
+        "T": "text"
+      }
+    }
+  }
+}
