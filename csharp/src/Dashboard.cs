@@ -17,6 +17,13 @@ record Meeting(string Subject, DateTime Start, DateTime End, string Link, string
 sealed class Dashboard(Layout layout, string url, int fps)
 {
     public volatile Session[] Sessions = [];
+    public volatile int Input32;
+    Tile Monitor32()
+    {
+        int code = Input32;
+        string source = code switch { 15 => "DisplayPort", 25 => "Thunderbolt", -1 => "Switching…", _ => "Unknown" };
+        return new("input32", "32\" Input", $"Current input: {source}", new("cmd", "monitor-32-input"), A: code);
+    }
     public volatile Usage Today = Usage.Empty;
     public volatile Session[] CodexSessions = [];
     public volatile Usage CodexToday = Usage.Empty;
@@ -54,7 +61,8 @@ sealed class Dashboard(Layout layout, string url, int fps)
         {
             if ((snapshot ?? layout.Snapshot).TryGetValue(name, out var defs))
                 for (int i = 0; i < 32; i++) if (defs.TryGetValue(Layout.Pos(i), out var d))
-                    page[i] = d.Kind == "mic" ? Tile.MicTile(MicStatus) : Tile.Button(d);
+                    page[i] = d.Kind == "mic" ? Tile.MicTile(MicStatus) :
+                        d.Do is { T: "cmd", Name: "monitor-32-input" } ? Monitor32() : Tile.Button(d);
             return page;
         }
         var now = DateTime.Now;
@@ -129,7 +137,7 @@ sealed class Dashboard(Layout layout, string url, int fps)
             new("run", File: Path.Combine(Environment.SystemDirectory, "Taskmgr.exe")), A: CpuTemp, B: GpuTemp);
         page[28] = new("sys", "CPU / RAM", "Processor and memory load.", A: Cpu, B: Ram);
         page[29] = new("present", "Presentation mode", "Whether Windows is suppressing notifications and keeping the PC awake.", new("present"), A: Presenting ? 1 : 0);
-        page[30] = new("btn", "32\" Input", "A fixed button.", new("cmd", "monitor-32-input"), Color: "desk", Icon: "E7F4");
+        page[30] = Monitor32();
         page[31] = new("btn", "Tools", "A fixed button.", new("page", Page: "tools"), Color: "nav", Icon: "F0E2");
         return page;
     }

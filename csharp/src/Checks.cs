@@ -14,6 +14,26 @@ static class Checks
         {
             var layout = new Layout(scratch.FullName);
             var d = new Dashboard(layout, "http://localhost:8765/", 20);
+            foreach (int state in new[] { -1, 0, 1 })
+            {
+                d.MicStatus = state;
+                var mic = d.Page("live", preview: true)[26];
+                Check(mic.Action?.T == "mic" && mic.A == state, $"live mic key binding and status {state}");
+            }
+            d.MicStatus = -1;
+            Check(WindowsTools.DecodeInput(0x0F19) == 25 && WindowsTools.DecodeInput(0x190F) == 15,
+                "32-inch input uses the low byte when the high byte differs");
+            Check(WindowsTools.DecodeInput(0) == 0 && WindowsTools.DecodeInput(-241) == 0 &&
+                WindowsTools.DecodeInput(0x10019) == 0 && WindowsTools.DecodeInput(0x0F11) == 0,
+                "32-inch input rejects errors and unsupported sources");
+            foreach (var (raw, code, label) in new[] { (3855, 15, "DP"), (6425, 25, "TB"), (-1, 0, "unknown") })
+            {
+                d.Input32 = WindowsTools.DecodeInput(raw);
+                var key = d.Page("live", preview: true)[30];
+                Check(key.A == code && key.Action?.Name == "monitor-32-input" &&
+                    d.Page("tools")[25] == key, $"32-inch {label} indicator and action on both pages");
+                File.WriteAllBytes(Path.Combine(dir, $"input-{label}.png"), Renderer.Encode(key));
+            }
             Check(Layout.Commands.Count == 18 && Assets.Load<Dictionary<string, string[]>>("prompts.json").Count == 6, "18 commands and 6 AI prompts");
             Check(layout.Snapshot.Values.Sum(p => p.Count) == 69, "69 default button assignments");
             foreach (string page in layout.Snapshot.Keys.Prepend("live"))

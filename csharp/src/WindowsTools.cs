@@ -109,15 +109,68 @@ static class WindowsTools
         await p.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(15));
         return p.ExitCode;
     }
-    public static async Task MonitorCommand(string name)
+    static readonly SemaphoreSlim inputGate = new(1, 1);
+    // VCP 60 uses the low byte. The U3225QE can return 0x0F19 after DP -> TB.
+    public static int DecodeInput(int raw) => raw is < 0 or > 0xffff ? 0 : (raw & 0xff) switch
     {
-        if (name is "monitors-dim" or "monitors-bright")
+        15 => 15,
+        25 => 25,
+        _ => 0
+    };
+    static async Task<int> ReadInput32(int expected = 0)
+    {
+        // DDC may briefly disappear when the monitor renegotiates the video link.
+        int current = 0;
+        for (int attempt = 0; attempt < 6; attempt++)
+        {
+            if (attempt > 0 || expected != 0) await Task.Delay(750);
+            int raw = await MonitorTool("/GetValue DEL436E 60");
+            current = DecodeInput(raw);
+            if (current != 0 && (expected == 0 || current == expected)) return current;
+            if (attempt == 5) AppLog.Write($"32-inch input read 0x{raw:X}, expected {expected} after retries.");
+        }
+        return current;
+    }
+
+    public static async Task RefreshInput32(Dashboard dashboard)
+    {
+        if (!await inputGate.WaitAsync(0)) return;
+        try { dashboard.Input32 = await ReadInput32(); }
+        catch { dashboard.Input32 = 0; throw; }
+        finally { inputGate.Release(); }
+    }
+
+    public static async Task MonitorCommand(string name, Dashboard dashboard)
+    {
+        if (name == "monitor-32-input")
+        {
+            if (dashboard.Input32 == -1) return;
+            await inputGate.WaitAsync();
+            try
+            {
+                dashboard.Input32 = -1;
+                int current = await ReadInput32();
+                if (current == 0) throw new IOException("Cannot read the 32-inch monitor input.");
+                int target = current == 25 ? 15 : 25;
+                await MonitorTool($"/SetValue DEL436E 60 {target}");
+                current = await ReadInput32(target);
+                dashboard.Input32 = current;
+                if (current != target) throw new IOException("Could not confirm the 32-inch monitor input change.");
+                AppLog.Write($"32-inch input confirmed: {(current == 25 ? "TB" : "DP")}");
+            }
+            finally
+            {
+                if (dashboard.Input32 == -1) dashboard.Input32 = 0;
+                inputGate.Release();
+            }
+        }
+        else if (name is "monitors-dim" or "monitors-bright")
         {
             foreach (var id in new[] { "DEL4308", "DEL436E" }) await MonitorTool($"/ChangeValue {id} 10 {(name == "monitors-dim" ? -10 : 10)}");
         }
         else
         {
-            var id = name == "monitor-40-input" ? "DEL4308" : "DEL436E";
+            const string id = "DEL4308";
             int current = await MonitorTool($"/GetValue {id} 60");
             await MonitorTool($"/SetValue {id} 60 {((current & 255) == 25 ? 15 : 25)}");
         }

@@ -116,6 +116,7 @@ sealed class Telemetry(Dashboard dashboard)
         Poll("Codex", 1, () => { CodexData(); return Task.CompletedTask; });
         Poll("usage", 15, () => { UsageTotals(); return Task.CompletedTask; });
         Poll("mic", 1, () => { dashboard.MicStatus = Mic.State(); return Task.CompletedTask; });
+        Poll("32-inch input", 10, () => WindowsTools.RefreshInput32(dashboard));
         Poll("system", 2, () => { SystemStats(); return Task.CompletedTask; });
         Poll("temperature", 5, () => { Temperatures(); return Task.CompletedTask; });
         Poll("Outlook", 60, CalendarUpdate);

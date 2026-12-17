@@ -177,6 +177,25 @@ static class Renderer
         switch (t.Kind)
         {
             case "blank": g.Clear(Col("#050608")); break;
+            case "input32":
+                g.Clear(Col(t.A switch { 15 => "#075987", 25 => "#5934A4", _ => "#334155" }));
+                if (t.A == 25)
+                {
+                    g.FillPolygon(Brushes.White, new Point[] {
+                        new(51,7), new(68,7), new(52,26), new(65,26),
+                        new(35,57), new(44,35), new(30,35) });
+                }
+                else if (t.A == 15)
+                {
+                    using var pen = new Pen(Color.White, 4) { LineJoin = LineJoin.Round };
+                    g.DrawPolygon(pen, new Point[] { new(21,16), new(62,16), new(75,29), new(75,47), new(21,47) });
+                    Fill(White, 29, 28, 34, 5);
+                    for (int pin = 0; pin < 7; pin++) Fill(White, 30 + pin * 5, 33, 2, 5);
+                }
+                else Glyph("E7F4");
+                string input = t.A switch { 15 => "DP", 25 => "TB", -1 => "…", _ => "?" };
+                Fit($"32″ {input}", 24, 18, White, 0, 57, 96, 35);
+                break;
             case "btn":
                 var colors = Layout.Colors[t.Color];
                 var rect = new Rectangle(0, 0, 96, 96);

@@ -43,24 +43,27 @@ namespace DeckNative
         }
     }
 
+    // Both audio consumers must use the same COM interface types for each IID.
+    [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] internal class MMDeviceEnumerator { }
+
+    [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    internal interface IMMDeviceEnumerator
+    {
+        int EnumAudioEndpoints();
+        [PreserveSig] int GetDefaultAudioEndpoint(int dataFlow, int role, out IMMDevice device);
+    }
+
+    [ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    internal interface IMMDevice
+    {
+        [PreserveSig] int Activate(ref Guid iid, int context, IntPtr activationParams, [MarshalAs(UnmanagedType.IUnknown)] out object instance);
+        int OpenPropertyStore();
+        [PreserveSig] int GetId([MarshalAs(UnmanagedType.LPWStr)] out string id);
+    }
+
     /// <summary>Mute state of the default microphone.</summary>
     public static class Mic
     {
-        [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MMDeviceEnumerator { }
-
-        [Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        interface IMMDeviceEnumerator
-        {
-            int EnumAudioEndpoints();
-            [PreserveSig] int GetDefaultAudioEndpoint(int dataFlow, int role, out IMMDevice device);
-        }
-
-        [Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        interface IMMDevice
-        {
-            [PreserveSig] int Activate(ref Guid iid, int context, IntPtr activationParams, [MarshalAs(UnmanagedType.IUnknown)] out object instance);
-        }
-
         [Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
         interface IAudioEndpointVolume
         {
@@ -89,10 +92,28 @@ namespace DeckNative
             catch { return -1; }
         }
 
+        static readonly object gate = new object();
+        static bool ReadMute(IAudioEndpointVolume endpoint)
+        {
+            Marshal.ThrowExceptionForHR(endpoint.GetMute(out bool muted));
+            return muted;
+        }
+
+        static void SetMute(IAudioEndpointVolume endpoint, bool target)
+        {
+            var context = Guid.Empty;
+            Marshal.ThrowExceptionForHR(endpoint.SetMute(target, ref context));
+            if (ReadMute(endpoint) != target)
+                throw new InvalidOperationException("Windows did not apply the microphone mute change.");
+        }
+
         public static void Toggle()
         {
-            try { var e = Endpoint(); if (e == null) return; bool muted; if (e.GetMute(out muted) != 0) return; var ctx = Guid.Empty; e.SetMute(!muted, ref ctx); }
-            catch { }
+            lock (gate)
+            {
+                var endpoint = Endpoint() ?? throw new InvalidOperationException("Default microphone unavailable.");
+                SetMute(endpoint, !ReadMute(endpoint));
+            }
         }
     }
 
@@ -148,23 +169,6 @@ namespace DeckNative
     /// </summary>
     public static class Spectrum
     {
-        [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MMDeviceEnumerator { }
-
-        [Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        interface IMMDeviceEnumerator
-        {
-            int EnumAudioEndpoints();
-            [PreserveSig] int GetDefaultAudioEndpoint(int dataFlow, int role, out IMMDevice device);
-        }
-
-        [Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        interface IMMDevice
-        {
-            [PreserveSig] int Activate(ref Guid iid, int context, IntPtr activationParams, [MarshalAs(UnmanagedType.IUnknown)] out object instance);
-            int OpenPropertyStore();
-            [PreserveSig] int GetId([MarshalAs(UnmanagedType.LPWStr)] out string id);
-        }
-
         [Guid("1CB9AD4C-DBFA-4C32-B178-C2F568A703B2"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
         interface IAudioClient
         {

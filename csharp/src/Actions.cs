@@ -24,7 +24,11 @@ sealed class Actions(Layout layout, Dashboard dashboard, Control ui, Action<stri
                     case "focus": Focus(action.ProcId); break;
                     case "join": Join(action.Url); break;
                     case "keys": Chord(action.Keys); break;
-                    case "mic": Mic.Toggle(); dashboard.MicStatus = Mic.State(); break;
+                    case "mic":
+                        try { Mic.Toggle(); }
+                        finally { dashboard.MicStatus = Mic.State(); }
+                        AppLog.Write($"Mic key completed (state={dashboard.MicStatus})");
+                        break;
                     case "present": await Presentation(); break;
                     case "text": await Paste(action.Text); break;
                 }
@@ -76,7 +80,7 @@ sealed class Actions(Layout layout, Dashboard dashboard, Control ui, Action<stri
             case "monitors-dim":
             case "monitor-40-input":
             case "monitor-32-input":
-                await MonitorCommand(name); break;
+                await MonitorCommand(name, dashboard); break;
             default:
                 if (name.StartsWith("ai-") && prompts.TryGetValue(name[3..], out var prompt)) await ClipboardAI(prompt);
                 else throw new ArgumentException("Unknown command.");
