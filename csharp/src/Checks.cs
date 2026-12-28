@@ -14,6 +14,21 @@ static class Checks
         {
             var layout = new Layout(scratch.FullName);
             var d = new Dashboard(layout, "http://localhost:8765/", 20);
+            Check(CpuMonitor.Measure(null, (55, 100), -1).Display == -1, "CPU needs a baseline before displaying busy time");
+            d.Cpu = CpuMonitor.Measure((55, 100), (110, 200), 87);
+            var system = d.Page("live", preview: true)[28];
+            Check(system.A == 87 && d.Cpu.Description.Contains("87%") && d.Cpu.Description.Contains("45%"),
+                "CPU key prefers utility and editor reports both measures");
+            d.Cpu = CpuMonitor.Measure((0, 0), (25, 100), 123.6f);
+            Check(d.Page("live", preview: true)[28].A == 100 && d.Cpu.Description.Contains("124%"),
+                "CPU key caps turbo utility while editor keeps the measured value");
+            d.Cpu = CpuMonitor.Measure((0, 0), (548, 1000), float.NaN);
+            Check(d.Page("live", preview: true)[28].A == 45 && d.Cpu.Description.Contains("fallback"),
+                "unavailable utility falls back to nearest whole busy percentage");
+            Check(CpuMonitor.Measure((0, 0), (0, 0), -1).Display == -1 &&
+                CpuMonitor.Measure((0, 0), (5, 10), 0).Display == 0, "CPU handles invalid intervals and true zero utility");
+            d.Cpu = new();
+            CheckTemperatures(d, Check);
             foreach (int state in new[] { -1, 0, 1 })
             {
                 d.MicStatus = state;
@@ -222,6 +237,42 @@ static class Checks
                 !occasional.RecordFault(91000, true, true), "old errors expire after 90 seconds");
         }
         finally { scratch.Delete(true); }
+    }
+
+    static void CheckTemperatures(Dashboard d, Action<bool, string> check)
+    {
+        const int green = 0x22C55E, yellow = 0xF59E0B, red = 0xEF4444, empty = 0x1F2937;
+        void Sample(int seconds, int cpu, int gpu) => d.Temperatures.Update(cpu, gpu, seconds * 1000L);
+        void Bars(int cpu, int gpu, string reason)
+        {
+            var tile = d.Page("live", preview: true)[27];
+            using var stream = new MemoryStream(Renderer.Encode(tile));
+            using var image = new Bitmap(stream);
+            int ColorAt(int y) => image.GetPixel(12, y).ToArgb() & 0xFFFFFF;
+            check(ColorAt(35) == cpu && ColorAt(80) == gpu, reason);
+        }
+        Sample(0, 84, 79);
+        Bars(green, green, "CPU and GPU below yellow thresholds");
+        Sample(5, 85, 80);
+        Bars(yellow, yellow, "CPU and GPU yellow thresholds");
+        Sample(10, 95, 85);
+        for (int t = 15; t <= 35; t += 5) Sample(t, 99, 86);
+        Sample(39, 95, 85);
+        Bars(yellow, yellow, "brief heat remains yellow through 29 seconds");
+        Sample(40, 95, 85);
+        Bars(red, red, "unchanged readings turn red at 30 seconds");
+        Sample(45, 94, 85);
+        Sample(50, 95, 85);
+        Bars(yellow, red, "CPU cooling resets only its timer");
+        Sample(55, 100, -1);
+        Bars(red, empty, "CPU immediate red and unavailable GPU");
+        Sample(60, -1, 85);
+        Bars(empty, yellow, "missing GPU sample broke its streak");
+        Sample(65, 95, 87);
+        Bars(yellow, red, "GPU immediate red and CPU timer restarted");
+        Sample(105, 95, 85);
+        Bars(yellow, yellow, "sleep gap does not count toward sustained heat");
+        Sample(110, -1, -1);
     }
 
     static void CheckPrompts(string folder, Layout layout, Action<bool, string> check)

@@ -124,22 +124,17 @@ namespace DeckNative
         [DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX status);
         [DllImport("kernel32.dll")] static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
 
-        static long _idle, _total;
-
         public static int MemoryPercent()
         {
             var status = new MEMORYSTATUSEX { Length = (uint)Marshal.SizeOf<MEMORYSTATUSEX>() };
             return GlobalMemoryStatusEx(ref status) ? (int)status.MemoryLoad : 0;
         }
 
-        /// <summary>CPU use since the previous call.</summary>
-        public static int CpuPercent()
+        public static (long Idle, long Total)? CpuTimes()
         {
-            long idle, kernel, user;
-            if (!GetSystemTimes(out idle, out kernel, out user)) return 0;
-            long total = kernel + user, dIdle = idle - _idle, dTotal = total - _total;
-            _idle = idle; _total = total;
-            return dTotal <= 0 ? 0 : (int)Math.Max(0, Math.Min(100, 100 - 100 * dIdle / dTotal));
+            // Kernel time includes idle time.
+            if (!GetSystemTimes(out long idle, out long kernel, out long user)) return null;
+            return (idle, kernel + user);
         }
 
         // NVML ships with the NVIDIA driver (System32\nvml.dll); asking it directly avoids starting nvidia-smi every few seconds.

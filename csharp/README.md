@@ -19,6 +19,10 @@ The built-in Tools, Mendix, Apps and Prompts layouts come from `src/Assets/pages
 
 ## Live dashboard
 
+The temperature key checks the Windows CPU thermal zone and NVIDIA GPU every five seconds. The CPU bar turns yellow at 85°C and the GPU bar at 80°C. Each turns red after 30 continuous seconds at or above 95°C for CPU or 85°C for GPU. A sample at 100°C CPU or 87°C GPU turns that bar red immediately. A cooler reading below the sustained threshold, a missing reading or a sampling gap longer than ten seconds resets that sensor's timer. These colors are display alerts only.
+
+The CPU / RAM key samples CPU once a second. It shows Windows **% Processor Utility** for all processors, capped at 100%. Select the key in the editor to see the uncapped utility alongside **CPU busy time**. Utility reflects processor speed, so it can exceed 100% during boost. Busy time measures the share of time processors spent working. If the utility counter is unavailable, the key uses busy time and retries the counter every minute. Dashes mean there is no valid reading yet.
+
 Session keys have a blue CODEX or orange CLAUDE header. The center shows the project, with word breaks and a trailing `-main` omitted for readability. The bottom band shows time in the current state and context usage. Amber ▶ means working, green ✓ means ready, coral Ⅱ means waiting or another attention state, and coral ■ means stopped. The band pulses briefly after a turn ends.
 
 Select a Codex key to open the corresponding [local thread](https://learn.chatgpt.com/docs/app/commands). Codex activity comes from local rollout events under `CODEX_HOME\sessions` or `%USERPROFILE%\.codex\sessions`. The Codex monitor keeps completed and stopped turns visible for 10 minutes and drops a working turn after 30 minutes without activity. This is a recent activity view and can differ from the tabs open on screen.

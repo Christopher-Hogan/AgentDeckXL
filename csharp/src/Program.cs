@@ -60,9 +60,14 @@ static class Program
             {
                 if (!simulate)
                 {
+                    using var cpu = new CpuMonitor();
+                    cpu.Read();
+                    var interval = Task.Delay(1000);
                     foreach (Action sample in new Action[]{telemetry.Sessions,telemetry.CodexData,telemetry.UsageTotals,telemetry.SystemStats,telemetry.Temperatures,
                         ()=>dashboard.MicStatus=Mic.State(),()=>telemetry.CalendarUpdate().Wait(TimeSpan.FromSeconds(10))})
                         try { sample(); } catch (Exception e) { AppLog.Write("Preview: " + e.Message); }
+                    interval.Wait();
+                    dashboard.Cpu = cpu.Read();
                 }
                 Directory.CreateDirectory(args[1]);
                 foreach (var name in layout.Snapshot.Keys.Prepend("live"))

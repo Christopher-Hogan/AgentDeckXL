@@ -244,7 +244,11 @@ static class Renderer
                     int y = 3 + 45 * i, v = i == 0 ? t.A : t.B;
                     Fit(i == 0 ? "CPU" : temp ? "GPU" : "RAM", 16, 16, Light, 6, y, 44, 26, false, Near);
                     Fit(v < 0 ? "--" : v + (temp ? "°C" : "%"), 19, 14, White, 40, y, 51, 26, true, Far);
-                    Bar(7, y + 27, 82, 11, temp ? (v - 30) / 70.0 : v / 100.0, temp ? Level(v, 85 - 10 * i, 95 - 10 * i) : Level(v));
+                    string color = temp ? ((HeatLevel)(i == 0 ? t.C : t.D)) switch
+                    {
+                        HeatLevel.Green => Green, HeatLevel.Yellow => Amber, HeatLevel.Red => Red, _ => Gray
+                    } : Level(v);
+                    Bar(7, y + 27, 82, 11, temp ? (v - 30) / 70.0 : v / 100.0, color);
                 }
                 break;
             case "present":

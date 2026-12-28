@@ -31,7 +31,9 @@ sealed class Dashboard(Layout layout, string url, int fps)
     public void CycleUsage() => Interlocked.Increment(ref scope);
     public const string ClaudeColor = "#FF9B66", CodexColor = "#62CAFF", AgentColor = "#CAA7FF";
     public volatile Meeting? Next;
-    public volatile int MicStatus = -1, Cpu, Ram, CpuTemp = -1, GpuTemp = -1;
+    public volatile CpuReading Cpu = new();
+    public readonly TemperatureMonitor Temperatures = new();
+    public volatile int MicStatus = -1, Ram;
     public volatile bool Presenting, Connected;
     public volatile string DeviceStatus = "Looking for the XL";
     public readonly int Fps = fps;
@@ -133,9 +135,8 @@ sealed class Dashboard(Layout layout, string url, int fps)
             Icon: !active ? "" : delta.TotalMinutes <= 1 ? "JOIN NOW" : delta.TotalMinutes < 60 ? $"in {Math.Ceiling(delta.TotalMinutes)} min" : "in " + Elapsed(delta),
             A: !active ? 0 : delta.TotalMinutes <= 1 ? 2 : delta.TotalMinutes <= 10 ? 1 : 0);
         page[26] = Tile.MicTile(MicStatus);
-        page[27] = new("temp", "CPU / GPU temperature", "Thermal zone and NVIDIA temperatures. Bars span 30 to 100°C. CPU warnings at 85/95°C and GPU at 75/85°C.",
-            new("run", File: Path.Combine(Environment.SystemDirectory, "Taskmgr.exe")), A: CpuTemp, B: GpuTemp);
-        page[28] = new("sys", "CPU / RAM", "Processor and memory load.", A: Cpu, B: Ram);
+        page[27] = Temperatures.Current;
+        page[28] = new("sys", "CPU / RAM", "Processor and memory load.", A: Cpu.Display, B: Ram);
         page[29] = new("present", "Presentation mode", "Whether Windows is suppressing notifications and keeping the PC awake.", new("present"), A: Presenting ? 1 : 0);
         page[30] = Monitor32();
         page[31] = new("btn", "Tools", "A fixed button.", new("page", Page: "tools"), Color: "nav", Icon: "F0E2");

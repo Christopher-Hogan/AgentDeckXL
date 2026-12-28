@@ -117,22 +117,28 @@ sealed class Telemetry(Dashboard dashboard)
         Poll("usage", 15, () => { UsageTotals(); return Task.CompletedTask; });
         Poll("mic", 1, () => { dashboard.MicStatus = Mic.State(); return Task.CompletedTask; });
         Poll("32-inch input", 10, () => WindowsTools.RefreshInput32(dashboard));
+        _ = Task.Run(async () =>
+        {
+            using var cpu = new CpuMonitor();
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+            do { dashboard.Cpu = cpu.Read(); } while (await timer.WaitForNextTickAsync(token));
+        }, token);
         Poll("system", 2, () => { SystemStats(); return Task.CompletedTask; });
-        Poll("temperature", 5, () => { Temperatures(); return Task.CompletedTask; });
+        Poll("temperature", TemperatureMonitor.IntervalSeconds, () => { Temperatures(); return Task.CompletedTask; });
         Poll("Outlook", 60, CalendarUpdate);
         if (dashboard.Fps > 0) Spectrum.Start();
     }
     public void SystemStats()
     {
-        dashboard.Cpu = SysInfo.CpuPercent();
         dashboard.Ram = SysInfo.MemoryPercent();
         using var process = Process.GetProcessesByName("PresentationSettings").FirstOrDefault();
         dashboard.Presenting = process != null;
     }
     public void Temperatures()
     {
-        dashboard.GpuTemp = SysInfo.GpuTemp();
-        dashboard.CpuTemp = Temperature();
+        int gpu = SysInfo.GpuTemp(), cpu = -1;
+        try { cpu = Temperature(); }
+        finally { dashboard.Temperatures.Update(cpu, gpu, Environment.TickCount64); }
     }
     public async Task CalendarUpdate()
     {

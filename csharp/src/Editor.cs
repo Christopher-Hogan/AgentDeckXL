@@ -71,7 +71,8 @@ static class Editor
                 empty = t == Tile.Empty,
                 sig = t.GetHashCode().ToString(),
                 title = t.ParentProject.Length == 0 ? t.Title : $"{t.Title} · {t.ParentProject}",
-                shows = t.Shows,
+                // Editor-only changes to busy time should not trigger extra USB writes.
+                shows = t.Kind == "sys" ? dashboard.Cpu.Description : t.Shows,
                 press = t.Press,
                 canPress = t.Action != null,
                 eq = t.Kind == "eq" ? new { first = t.A, bars = t.B, row = t.C, rows = t.D } : null,
